@@ -1,13 +1,13 @@
-import { useState } from "react";
-import heroImg from "./assets/hero.png";
 import "./App.css";
 import PokemonList from "./components/PokemonList";
 
 function App() {
   return (
-    <>
-      <PokemonList />
-    </>
+    <div className="arena">
+      <PokemonList user={"current"} />
+      <div className="arena-vs">VS</div>
+      <PokemonList user={"opponent"} />
+    </div>
   );
 }
 

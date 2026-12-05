@@ -1,0 +1,239 @@
+.arena {
+  --current: #2e86de;
+  --current-soft: #e8f1fc;
+  --opponent: #e74c3c;
+  --opponent-soft: #fdecea;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 24px;
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.arena-vs {
+  align-self: center;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #c0392b;
+}
+
+/* ---------- List (section) ---------- */
+.pokemon-list {
+  --accent: var(--current);
+  --accent-soft: var(--current-soft);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  border-top: 4px solid var(--accent);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.pokemon-list--opponent {
+  --accent: var(--opponent);
+  --accent-soft: var(--opponent-soft);
+}
+
+/* Visual order: title -> active pokemon -> passive roster */
+.pokemon-list__title {
+  order: 0;
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.pokemon-list__active {
+  order: 1;
+}
+
+.pokemon-list__cards {
+  order: 2;
+}
+
+/* ---------- Base card ---------- */
+.pokemon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.pokemon-card__name {
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.pokemon-card__hp {
+  margin: 0;
+  font-weight: 600;
+  color: #27ae60;
+}
+
+/* ---------- Active pokemon (the fighter) ---------- */
+.pokemon-list__active .pokemon-card {
+  position: relative;
+  gap: 8px;
+  padding: 28px 20px 20px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--accent-soft), #fff 70%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  animation: active-in 0.25s ease-out;
+}
+
+.pokemon-list__active .pokemon-card::before {
+  content: "Active";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pokemon-list__active .pokemon-card__image {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2));
+}
+
+.pokemon-list__active .pokemon-card__name {
+  font-size: 1.5rem;
+}
+
+.pokemon-list__active .pokemon-card__hp {
+  font-size: 1rem;
+}
+
+.pokemon-list__active .pokemon-card__moves {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 8px;
+}
+
+.pokemon-list__active .pokemon-card__move {
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+.pokemon-list__active .pokemon-card__move:hover {
+  filter: brightness(1.1);
+}
+
+.pokemon-list__active .pokemon-card__move:active {
+  transform: scale(0.97);
+}
+
+@keyframes active-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Passive roster ---------- */
+.pokemon-list__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed #dde1ea;
+}
+
+.pokemon-list__cards .pokemon-card {
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid #e3e6ee;
+  border-radius: 10px;
+  background: #fafbfd;
+  opacity: 0.75;
+  transition: opacity 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.pokemon-list__cards .pokemon-card:hover {
+  opacity: 1;
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.pokemon-list__cards .pokemon-card__image {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.pokemon-list__cards .pokemon-card__name {
+  font-size: 0.85rem;
+}
+
+.pokemon-list__cards .pokemon-card__hp {
+  font-size: 0.75rem;
+}
+
+/* Moves are only usable by the active pokemon */
+.pokemon-list__cards .pokemon-card__moves {
+  display: none;
+}
+
+.pokemon-card__actions {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.pokemon-card__select {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pokemon-card__select:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Stack the two sides on narrow screens */
+@media (max-width: 768px) {
+  .arena {
+    grid-template-columns: 1fr;
+  }
+
+  .arena-vs {
+    justify-self: center;
+  }
+}

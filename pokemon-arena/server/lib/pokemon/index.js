@@ -1,3 +1,4 @@
+import { moveSelection } from "./helper.js";
 import { getRandomPokemon } from "./pokemon-list.js";
 
 const selectRandomPokemon = async (count = 3) => {
@@ -11,7 +12,17 @@ const selectRandomPokemon = async (count = 3) => {
   results.forEach((res) => {
     if (res.status == "fulfilled") {
       const response = res.value;
-      selectedPokemons[response.id] = response.pokemon;
+      const pokemon = response.pokemon;
+      const selectedMoves = moveSelection(pokemon);
+
+      const pokemonDetails = {
+        name: pokemon.name,
+        moves: selectedMoves,
+        image: pokemon.sprites.front_default,
+        hp: 100,
+      };
+
+      selectedPokemons[response.id] = pokemonDetails;
     }
   });
   if (selectedPokemons.size < count) {
