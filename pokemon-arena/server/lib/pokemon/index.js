@@ -20,6 +20,8 @@ const selectRandomPokemon = async (count = 3) => {
         moves: selectedMoves,
         image: pokemon.sprites.front_default,
         hp: 100,
+        active: false,
+        id: pokemon.id,
       };
 
       selectedPokemons[response.id] = pokemonDetails;

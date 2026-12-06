@@ -3,18 +3,29 @@ import { createSlice } from "@reduxjs/toolkit";
 const battleSlice = createSlice({
   name: "battle",
   initialState: {
-    current: {},
-    opponent: {},
+    match: {},
+    matchId: "",
   },
   reducers: {
+    setMatch: (state, { payload }) => {
+      state.match = payload.match;
+      state.matchId = payload.matchId;
+      console.log(payload.match, payload.matchId, "herere");
+    },
     setActive: (state, props) => {
       const payload = props.payload;
       const { user, pokemon } = payload;
       state[user].pokemon = pokemon;
-      console.log(user, pokemon.name);
+    },
+
+    attack: (state, { payload }) => {
+      const { user, move } = payload;
+      console.log(user, move);
+      const effectedUser = user === "current" ? "opponent" : "current";
+      state[effectedUser].pokemon.hp -= move.power;
     },
   },
 });
 
-export const { setActive } = battleSlice.actions;
+export const { setActive, attack, setMatch } = battleSlice.actions;
 export default battleSlice.reducer;
