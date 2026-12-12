@@ -73,7 +73,7 @@ export const setActivePokemon = (matchId, { playerId, pokemon }) => {
     throw new Error("Invalid Turn");
   }
 
-  const playerTeam = match[playerId];
+  const playerTeam = match[playerId].team;
   if (!playerTeam) {
     throw new Error("No Team Found");
   }
@@ -87,11 +87,13 @@ export const setActivePokemon = (matchId, { playerId, pokemon }) => {
       playerTeam[pokemon].active = false;
     }
   }
+
   if (playerTeam[pokemonId] && playerTeam[pokemonId].hp > 0)
     playerTeam[pokemonId].active = true;
-  else throw new Error("You Can't Switch");
+  else throw new Error("You Can't Switch active hp lower then 0");
 
   match[playerId].team = playerTeam;
   matchState[matchId] = match;
   switchTurn(matchId);
+  return matchState[matchId];
 };

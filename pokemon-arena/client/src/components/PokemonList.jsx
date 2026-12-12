@@ -1,36 +1,55 @@
+import { useMemo } from "react";
 import PokemonCard from "./PokemonCard";
-import { useDispatch, useSelector } from "react-redux";
-import { attack, setActive } from "../store/battleSlice";
+import { useSelector } from "react-redux";
+import { userAction } from "../socket";
+// import { attack, setActive } from "../store/battleSlice";
 
-const PokemonList = ({ user }) => {
-  const dispatch = useDispatch();
+const PokemonList = ({ view }) => {
+  const side = useSelector((state) => state.battle[view]);
+  const turn = useSelector((state) => state.battle.turn);
+  const matchId = useSelector((state) => state.battle.matchId);
 
-  const pokemonList = useSelector((state) => {
-    if (state?.battle?.match?.[user]?.team)
-      return Object.values(state?.battle?.match[user].team);
-  });
+  const name = side?.name;
+  const team = side?.team;
 
-  const activePokemon = pokemonList.filter((p) => {
+  const pokemonList = useMemo(() => (team ? Object.values(team) : []), [team]);
+  const isMyTurn = turn === name;
+  // The opponent's side is never playable by the viewer.
+  const isDisabled = view === "opponent" || !isMyTurn;
+  const [activePokemon] = pokemonList.filter((p) => {
     return p.active === true;
   });
-  const setCurrentPokemon = (pokemon) => {
-    dispatch(setActive({ user, pokemon }));
-  };
-  const attackOpponent = (move) => {
-    dispatch(attack({ user, move }));
-  };
+
+  console.log(activePokemon);
+  // const setCurrentPokemon = (pokemon) => {
+  //   dispatch(setActive({ user, pokemon }));
+  // };
+  // const attackOpponent = (move) => {
+  //   dispatch(attack({ user, move }));
+  // };
 
   return (
-    <section className={`pokemon-list pokemon-list--${user}`}>
-      <h2 className="pokemon-list__title">{user}</h2>
-      <div className="pokemon-list__cards">
+    <section
+      className={`pokemon-list pokemon-list--${view} ${
+        isDisabled ? "pokemon-list--disabled" : ""
+      } ${isMyTurn ? "pokemon-list--turn" : ""}`}
+      aria-disabled={isDisabled}
+    >
+      <h2 className="pokemon-list__title">{name}</h2>
+      <div className={`pokemon-list__cards`}>
         {pokemonList &&
           pokemonList.map((pokemon, idx) => {
             return (
               <PokemonCard
                 key={pokemon.name ?? idx}
                 pokemon={pokemon}
-                setActive={setCurrentPokemon}
+                setActive={() => {
+                  userAction(name, {
+                    type: "active",
+                    pokemonDetails: pokemon,
+                    matchId: matchId,
+                  });
+                }}
               />
             );
           })}
@@ -40,7 +59,7 @@ const PokemonList = ({ user }) => {
           <PokemonCard
             key={activePokemon.name}
             pokemon={activePokemon}
-            attackOpponent={attackOpponent}
+            attackOpponent={() => {}}
           />
         </div>
       )}

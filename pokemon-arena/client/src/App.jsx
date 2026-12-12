@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./App.css";
 import PokemonList from "./components/PokemonList";
 import { constants } from "./constants";
-import { useDispatch } from "react-redux";
-import { setMatch } from "./store/battleSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { setActive, setMatch } from "./store/battleSlice";
 import { socket } from "./socket";
 
 const fetchMatchDetails = async (p) => {
@@ -20,6 +20,9 @@ const fetchMatchDetails = async (p) => {
 function App() {
   const [user, setUser] = useState("");
   const dispatch = useDispatch();
+  const matchId = useSelector((state) => state.battle.matchId);
+  const current = useSelector((state) => state.battle.current);
+  const opponent = useSelector((state) => state.battle.opponent);
 
   const joinMatch = async () => {
     if (!user) {
@@ -27,16 +30,34 @@ function App() {
     }
     const { match, matchId } = await fetchMatchDetails(user);
 
-    socket.emit("join-room", matchId);
-    socket.on("user-joined", (message) => {
-      console.log(message);
+    socket.emit("join-room", { roomName: matchId, match });
+    socket.on("notification", ({ match }) => {
+      dispatch(
+        setMatch({
+          matchId,
+          match,
+          user,
+        }),
+      );
     });
     dispatch(
       setMatch({
         matchId,
         match,
+        user,
       }),
     );
+
+    socket.on("team-update-active", ({ match, actionBy }) => {
+      console.log(match, actionBy);
+      dispatch(
+        setActive({
+          match,
+          actionBy,
+          currentUser: user,
+        }),
+      );
+    });
   };
 
   return (
@@ -56,13 +77,13 @@ function App() {
         <button>Join Room</button>
       </form>
 
-      {/* {user && (
+      {matchId && (
         <>
-          <PokemonList user={user} />
+          {current && <PokemonList view="current" />}
           <div className="arena-vs">VS</div>
-          <PokemonList user={user === "p1" ? "p2" : "p1"} />
+          {opponent && <PokemonList view="opponent" />}
         </>
-      )} */}
+      )}
     </div>
   );
 }

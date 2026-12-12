@@ -11,7 +11,7 @@ const PokemonCard = ({ pokemon, setActive, attackOpponent }) => {
       <p className="pokemon-card__hp">HP {pokemon.hp}</p>
       {attackOpponent && (
         <div className="pokemon-card__moves">
-          {moves.map((move, idx) => {
+          {/* {moves.map((move, idx) => {
             return (
               <button
                 className="pokemon-card__move"
@@ -23,17 +23,12 @@ const PokemonCard = ({ pokemon, setActive, attackOpponent }) => {
                 {move.name}
               </button>
             );
-          })}
+          })} */}
         </div>
       )}
       {setActive && (
         <div className="pokemon-card__actions">
-          <button
-            className="pokemon-card__select"
-            onClick={() => {
-              setActive(pokemon);
-            }}
-          >
+          <button className="pokemon-card__select" onClick={setActive}>
             Set Active
           </button>
         </div>
