@@ -1,5 +1,6 @@
 import { selectRandomPokemon } from "./lib/pokemon/index.js";
 import { v4 as uuidv4 } from "uuid";
+import { whoIsOpponent } from "./utility/helper.js";
 
 const matchState = {};
 const matchPendingState = {};
@@ -96,4 +97,66 @@ export const setActivePokemon = (matchId, { playerId, pokemon }) => {
   matchState[matchId] = match;
   switchTurn(matchId);
   return matchState[matchId];
+};
+
+export const attackPokemon = (matchId, { playerId, pokemon, move }) => {
+  const match = matchState[matchId];
+  if (!match) {
+    throw new Error("No match found");
+  }
+
+  if (match.turn != playerId) {
+    throw new Error("Invalid Turn");
+  }
+
+  const playerTeam = match[playerId].team;
+  if (!playerTeam) {
+    throw new Error("No Team Found");
+  }
+
+  const pokemonId = pokemon.id;
+
+  for (const id in playerTeam) {
+    const p = playerTeam[id];
+    if ((p.active && p.hp <= 0) || (p.active && p.id != pokemonId)) {
+      throw new Error("You Can't Attack With This Pokemon");
+    }
+  }
+
+  const pokemonDetails = playerTeam[pokemonId];
+  const foundMove = pokemonDetails.moves.find((m) => {
+    return m.name === move.name;
+  });
+  if (!foundMove) {
+    throw new Error("Your Pokemon Does Not Have this move");
+  }
+
+  const opponentName = whoIsOpponent(match.players, playerId);
+
+  const opponentTeam = match[opponentName].team;
+  const [opponentActivePokemon] = Object.values(opponentTeam).filter(
+    (p) => p.active,
+  );
+
+  if (opponentActivePokemon.hp - foundMove.power <= 0) {
+    opponentActivePokemon.hp = 0;
+    opponentActivePokemon.active = false;
+  } else {
+    opponentActivePokemon.hp -= foundMove.power;
+  }
+
+  opponentTeam[opponentActivePokemon.id] = opponentActivePokemon;
+
+  match[opponentName].team = opponentTeam;
+  matchState[matchId] = match;
+  switchTurn(matchId);
+
+  const stillInTheGame = Object.values(match[opponentName].team).find((p) => {
+    return p.hp > 0;
+  });
+  if (!stillInTheGame) {
+    const winner = playerId;
+    return { match: matchState[matchId], status: "ENDED", winner: playerId };
+  }
+  return { match: matchState[matchId], status: "ACTIVE" };
 };

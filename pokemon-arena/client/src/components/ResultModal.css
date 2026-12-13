@@ -1,0 +1,33 @@
+.result-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.result-modal {
+  background: #fff;
+  color: #222;
+  padding: 2rem 3rem;
+  border-radius: 12px;
+  text-align: center;
+  max-width: 420px;
+  border-top: 8px solid;
+}
+
+.result-win {
+  border-color: #2e9d4f;
+}
+
+.result-lose {
+  border-color: #d33a3a;
+}
+
+.result-modal button {
+  margin-top: 1rem;
+  padding: 0.5rem 1.5rem;
+  cursor: pointer;
+}

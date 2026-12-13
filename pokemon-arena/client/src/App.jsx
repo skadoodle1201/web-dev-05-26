@@ -3,8 +3,9 @@ import "./App.css";
 import PokemonList from "./components/PokemonList";
 import { constants } from "./constants";
 import { useDispatch, useSelector } from "react-redux";
-import { setActive, setMatch } from "./store/battleSlice";
+import { setActive, setAttack, setMatch } from "./store/battleSlice";
 import { socket } from "./socket";
+import ResultModal from "./components/ResultModal";
 
 const fetchMatchDetails = async (p) => {
   const responseData = await fetch(`${constants.baseUrl}/play/?id=${p}`);
@@ -49,12 +50,33 @@ function App() {
     );
 
     socket.on("team-update-active", ({ match, actionBy }) => {
-      console.log(match, actionBy);
       dispatch(
         setActive({
           match,
           actionBy,
           currentUser: user,
+        }),
+      );
+    });
+
+    socket.on("team-update-attack", ({ match, actionBy }) => {
+      dispatch(
+        setAttack({
+          match,
+          actionBy,
+          currentUser: user,
+        }),
+      );
+    });
+
+    socket.on("ENDED", ({ match, actionBy, winner }) => {
+      dispatch(
+        setAttack({
+          match,
+          actionBy,
+          currentUser: user,
+          winner,
+          status: "ENDED",
         }),
       );
     });
@@ -84,6 +106,7 @@ function App() {
           {opponent && <PokemonList view="opponent" />}
         </>
       )}
+      <ResultModal />
     </div>
   );
 }

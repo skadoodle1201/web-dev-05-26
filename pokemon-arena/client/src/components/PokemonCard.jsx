@@ -1,5 +1,5 @@
 const PokemonCard = ({ pokemon, setActive, attackOpponent }) => {
-  const moves = pokemon.moves;
+  const moves = pokemon?.moves || [];
   return (
     <div className="pokemon-card">
       <img
@@ -11,7 +11,7 @@ const PokemonCard = ({ pokemon, setActive, attackOpponent }) => {
       <p className="pokemon-card__hp">HP {pokemon.hp}</p>
       {attackOpponent && (
         <div className="pokemon-card__moves">
-          {/* {moves.map((move, idx) => {
+          {moves.map((move, idx) => {
             return (
               <button
                 className="pokemon-card__move"
@@ -23,7 +23,7 @@ const PokemonCard = ({ pokemon, setActive, attackOpponent }) => {
                 {move.name}
               </button>
             );
-          })} */}
+          })}
         </div>
       )}
       {setActive && (

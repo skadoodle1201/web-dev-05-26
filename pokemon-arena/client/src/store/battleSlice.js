@@ -17,6 +17,7 @@ const battleSlice = createSlice({
     current: null,
     opponent: null,
     turn: null,
+    status: null,
   },
   reducers: {
     setMatch: (state, { payload }) => {
@@ -40,7 +41,7 @@ const battleSlice = createSlice({
       const { match, actionBy, currentUser } = payload;
       state.turn = match.turn;
 
-      const selectedPokemon = Object.values(match[actionBy].team).filter(
+      const [selectedPokemon] = Object.values(match[actionBy].team).filter(
         (pokemon) => {
           return pokemon.active === true;
         },
@@ -53,15 +54,31 @@ const battleSlice = createSlice({
         state.opponent.pokemon = selectedPokemon;
       }
     },
+    setAttack: (state, { payload }) => {
+      const { match, actionBy, currentUser, status, winner } = payload;
+      state.turn = match.turn;
+      if (currentUser === actionBy) {
+        const opponentName = whoIsOpponent(match, currentUser);
+        state.opponent.team = match[opponentName].team;
+        const activePokemon = Object.values(match[opponentName].team).find(
+          (p) => p.active === true,
+        );
+        state.opponent.pokemon = activePokemon;
+      } else {
+        state.current.team = match[currentUser].team;
+        const activePokemon = Object.values(match[currentUser].team).find(
+          (p) => p.active === true,
+        );
+        state.current.pokemon = activePokemon;
+      }
 
-    // attack: (state, { payload }) => {
-    //   const { user, move } = payload;
-    //   console.log(user, move);
-    //   const effectedUser = user === "current" ? "opponent" : "current";
-    //   state[effectedUser].pokemon.hp -= move.power;
-    // },
+      if (status === "ENDED") {
+        state.status = "ENDED";
+        state.current.won = currentUser === winner ? true : false;
+      }
+    },
   },
 });
 
-export const { setMatch, setActive } = battleSlice.actions;
+export const { setMatch, setActive, setAttack } = battleSlice.actions;
 export default battleSlice.reducer;

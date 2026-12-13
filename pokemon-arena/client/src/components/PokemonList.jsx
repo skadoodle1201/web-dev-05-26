@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import PokemonCard from "./PokemonCard";
 import { useSelector } from "react-redux";
 import { userAction } from "../socket";
-// import { attack, setActive } from "../store/battleSlice";
 
 const PokemonList = ({ view }) => {
   const side = useSelector((state) => state.battle[view]);
@@ -11,22 +10,21 @@ const PokemonList = ({ view }) => {
 
   const name = side?.name;
   const team = side?.team;
+  const activePokemon = side?.pokemon;
 
   const pokemonList = useMemo(() => (team ? Object.values(team) : []), [team]);
   const isMyTurn = turn === name;
   // The opponent's side is never playable by the viewer.
   const isDisabled = view === "opponent" || !isMyTurn;
-  const [activePokemon] = pokemonList.filter((p) => {
-    return p.active === true;
-  });
 
-  console.log(activePokemon);
-  // const setCurrentPokemon = (pokemon) => {
-  //   dispatch(setActive({ user, pokemon }));
-  // };
-  // const attackOpponent = (move) => {
-  //   dispatch(attack({ user, move }));
-  // };
+  const attackOpponent = (move) => {
+    userAction(name, {
+      type: "attack",
+      pokemon: activePokemon,
+      move,
+      matchId,
+    });
+  };
 
   return (
     <section
@@ -46,7 +44,7 @@ const PokemonList = ({ view }) => {
                 setActive={() => {
                   userAction(name, {
                     type: "active",
-                    pokemonDetails: pokemon,
+                    pokemon,
                     matchId: matchId,
                   });
                 }}
@@ -59,7 +57,7 @@ const PokemonList = ({ view }) => {
           <PokemonCard
             key={activePokemon.name}
             pokemon={activePokemon}
-            attackOpponent={() => {}}
+            attackOpponent={attackOpponent}
           />
         </div>
       )}

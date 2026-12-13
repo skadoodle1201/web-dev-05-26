@@ -3,7 +3,7 @@ import cors from "cors";
 import { Server } from "socket.io";
 import { createServer } from "node:http";
 import { selectRandomPokemon } from "./lib/pokemon/index.js";
-import { createMatch, setActivePokemon } from "./battle.js";
+import { attackPokemon, createMatch, setActivePokemon } from "./battle.js";
 
 const app = express();
 
@@ -59,5 +59,24 @@ io.on("connection", (socket) => {
       match,
       actionBy: user,
     });
+  });
+  socket.on("attack", ({ user, pokemon, matchId, move }) => {
+    const { match, status, winner } = attackPokemon(matchId, {
+      playerId: user,
+      pokemon: pokemon,
+      move,
+    });
+    if (status === "ENDED") {
+      io.to(matchId).emit("ENDED", {
+        match,
+        actionBy: user,
+        winner,
+      });
+    } else {
+      io.to(matchId).emit("team-update-attack", {
+        match,
+        actionBy: user,
+      });
+    }
   });
 });
