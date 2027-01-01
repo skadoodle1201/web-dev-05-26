@@ -33,6 +33,17 @@ const fail = (code, message) => {
   return error;
 };
 
+// Constant-time string compare: seat tokens are secrets, and === can leak
+// their bytes through response timing. Length is compared first (it is not
+// secret - tokens are always the same length anyway).
+const safeEqual = (a, b) => {
+  const bufA = Buffer.from(String(a ?? ""), "utf8");
+  const bufB = Buffer.from(String(b ?? ""), "utf8");
+
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
+
 const cleanName = (raw, fallback) => {
   const name = String(raw || "")
     .replace(/\s+/g, " ")
@@ -151,7 +162,7 @@ class RoomManager {
 
     if (token) {
       const existing = room.players.find(
-        (player) => player && player.token === token,
+        (player) => player && safeEqual(player.token, token),
       );
       if (existing) {
         this._clearGrace(existing);
@@ -507,6 +518,7 @@ class RoomManager {
 
 module.exports = {
   RoomManager,
+  safeEqual,
   DISCONNECT_GRACE_MS,
   ROOM_IDLE_TTL_MS,
   OVER_TTL_MS,

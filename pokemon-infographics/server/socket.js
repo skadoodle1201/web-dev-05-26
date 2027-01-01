@@ -13,7 +13,7 @@
    ========================================================================== */
 
 const engine = require("./battle-engine");
-const { RoomManager } = require("./room-manager");
+const { RoomManager, safeEqual } = require("./room-manager");
 
 const ok = (data = {}) => ({ ok: true, ...data });
 
@@ -171,7 +171,7 @@ function attachSocket(io, options = {}) {
         if (socket.data.roomId === desired) {
           const room = manager.get(desired);
           const seated = room && room.players[socket.data.side];
-          if (seated && seated.token === socket.data.token) {
+          if (seated && safeEqual(seated.token, socket.data.token)) {
             ack(
               ok({
                 roomId: desired,
