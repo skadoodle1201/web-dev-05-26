@@ -14,7 +14,7 @@ const {
 
 const {
   CHOICE_COOKIE,
-  THIRTY_DAYS,
+  cookieOptions,
   readSelectedMoveIds,
   readMoveSelections,
   writeMoveSelections,
@@ -93,7 +93,7 @@ app.get("/choose", sameSiteGuard, async (req, res) => {
     });
   }
 
-  res.cookie(CHOICE_COOKIE, String(pokemon.id), { maxAge: THIRTY_DAYS });
+  res.cookie(CHOICE_COOKIE, String(pokemon.id), cookieOptions());
   return res.redirect(`/pokemon?id=${pokemon.id}`);
 });
 

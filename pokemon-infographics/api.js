@@ -12,7 +12,7 @@ const { MAX_MOVES, TACKLE } = require("./move-set");
 
 const {
   CHOICE_COOKIE,
-  THIRTY_DAYS,
+  cookieOptions,
   readSelectedMoveIds,
   writeMoveSelections,
   readMoveSelections,
@@ -74,7 +74,7 @@ router.post("/choose", sameSiteGuard, async (req, res, next) => {
     const pokemon = await findPokemonById(req.body?.id);
     if (!pokemon) return notFound(res, `No pokemon found for "${req.body?.id}"`);
 
-    res.cookie(CHOICE_COOKIE, String(pokemon.id), { maxAge: THIRTY_DAYS });
+    res.cookie(CHOICE_COOKIE, String(pokemon.id), cookieOptions());
     res.json({ ok: true, id: pokemon.id, name: pokemon.name });
   } catch (error) {
     next(error);

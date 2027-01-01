@@ -4,6 +4,20 @@ const CHOICE_COOKIE = "my_pokemon";
 const MOVES_COOKIE = "my_moves";
 const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
+// Shared flags for every cookie this app writes:
+// - httpOnly: no script can read them (nothing in the client does).
+// - sameSite=lax: cookies are not sent on cross-site sub-requests, which
+//   closes the bulk of CSRF; the Sec-Fetch-Site guard covers top-level
+//   navigations too.
+// - secure: only once the site actually runs behind https (Vercel/custom
+//   domain); sending Secure over plain http localhost would break dev.
+const cookieOptions = () => ({
+  maxAge: THIRTY_DAYS,
+  httpOnly: true,
+  sameSite: "lax",
+  secure: String(process.env.DOMAIN || "").startsWith("https://"),
+});
+
 const readCookie = (req, name) => {
   const header = req.headers.cookie;
   if (!header) return null;
@@ -30,7 +44,7 @@ const readMoveSelections = (req) => {
 };
 
 const writeMoveSelections = (res, selections) => {
-  res.cookie(MOVES_COOKIE, JSON.stringify(selections), { maxAge: THIRTY_DAYS });
+  res.cookie(MOVES_COOKIE, JSON.stringify(selections), cookieOptions());
 };
 
 // null  -> the player has never picked, so the caller applies its default
@@ -61,6 +75,7 @@ module.exports = {
   CHOICE_COOKIE,
   MOVES_COOKIE,
   THIRTY_DAYS,
+  cookieOptions,
   readCookie,
   readMoveSelections,
   writeMoveSelections,
