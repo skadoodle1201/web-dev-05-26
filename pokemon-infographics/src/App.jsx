@@ -340,6 +340,9 @@ export default function App() {
       if (result.ok) setPhase("lobby");
     },
     continueLabel: "Lock in team",
+    // Team submission is a real async request - show busy state on the
+    // continue button (mp.busy is set for the duration of submitTeam).
+    continueBusy: mp.busy,
     backLabel: "← Back to room",
     onBack: () => {
       setSelectedId(null);

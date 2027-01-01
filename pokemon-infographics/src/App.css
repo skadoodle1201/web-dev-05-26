@@ -470,6 +470,73 @@ button {
   font-size: 21px;
 }
 
+/* --- micro-interaction 7: button -> indeterminate progress -----------
+   No fake percentages exist for these requests, so this is a pure
+   indeterminate ring shown only while the button is disabled/busy.
+   The button's own label ("Saving...", "Working...") carries the
+   accessible text; the spinner is aria-hidden. */
+.btn.is-busy {
+  cursor: progress;
+}
+
+.btn-spinner {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.45em;
+  vertical-align: -0.14em;
+}
+
+.btn-spinner svg {
+  width: 100%;
+  height: 100%;
+  animation: spinner-rotate 0.8s linear infinite;
+}
+
+.btn-spinner circle {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.btn-spinner-track {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+.btn-spinner-head {
+  stroke: currentColor;
+  stroke-dasharray: 42 18;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the spinner (it conveys state, not decoration) but slow the
+     rotation down to a very gentle pulse instead of a spin. */
+  .btn-spinner svg {
+    animation: none;
+  }
+
+  .btn-spinner-head {
+    stroke-dasharray: 42 18;
+    animation: spinner-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes spinner-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .btn-ghost {
   background: transparent;
   color: var(--muted);

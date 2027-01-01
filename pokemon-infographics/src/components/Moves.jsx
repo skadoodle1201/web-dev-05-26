@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import * as api from "../api";
 import useMagnetic from "../micro/useMagnetic";
+import ButtonSpinner from "../micro/ButtonSpinner";
 import { prettify } from "./parts";
 
 // Every pokemon gets at most 3 moves.
@@ -130,11 +131,12 @@ export function MoveEditor({ pokemon, onSaved, onError }) {
       <div className="move-actions">
         <button
           type="button"
-          className="btn btn-primary"
+          className={`btn btn-primary${saving ? " is-busy" : ""}`}
           onClick={save}
           disabled={saving}
           {...magneticSave}
         >
+          {saving && <ButtonSpinner />}
           {saving ? "Saving..." : "Save moves"}
         </button>
       </div>

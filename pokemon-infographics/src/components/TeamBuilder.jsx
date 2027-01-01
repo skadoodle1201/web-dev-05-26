@@ -1,5 +1,6 @@
 import { prettify, TEAM_SIZE, TypeBadges } from "./parts";
 import useMagnetic from "../micro/useMagnetic";
+import ButtonSpinner from "../micro/ButtonSpinner";
 
 function Slot({ member, index, side, selected, onSelect, onRemove }) {
   if (!member) {
@@ -57,6 +58,7 @@ export default function TeamBuilder({
   backLabel,
   onContinue,
   continueLabel,
+  continueBusy = false,
   selectedId,
   onSelectMember,
   editor,
@@ -147,12 +149,19 @@ export default function TeamBuilder({
 
         <button
           type="button"
-          className="btn btn-primary btn-lg"
+          className={`btn btn-primary btn-lg${
+            continueBusy ? " is-busy" : ""
+          }`}
           onClick={onContinue}
-          disabled={!complete}
+          disabled={!complete || continueBusy}
           {...magneticContinue}
         >
-          {complete ? continueLabel : `Pick ${TEAM_SIZE - filled} more`}
+          {continueBusy && <ButtonSpinner />}
+          {continueBusy
+            ? "Working..."
+            : complete
+              ? continueLabel
+              : `Pick ${TEAM_SIZE - filled} more`}
         </button>
       </footer>
 
