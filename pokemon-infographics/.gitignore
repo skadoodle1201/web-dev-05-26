@@ -15,3 +15,9 @@ web-dev-05-26/
 nul
 *.log
 .DS_Store
+
+# Vercel local config + local env files (.env.example must stay tracked,
+# so its exception has to come AFTER the .env* pattern).
+.vercel
+.env*
+!.env.example
