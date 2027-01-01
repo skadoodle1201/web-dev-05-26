@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as api from "../api";
+import useMagnetic from "../micro/useMagnetic";
 import { prettify } from "./parts";
 
 // Every pokemon gets at most 3 moves.
@@ -57,6 +58,7 @@ export function MoveSlots({ slots }) {
 export function MoveEditor({ pokemon, onSaved, onError }) {
   const [draft, setDraft] = useState(pokemon.pickedIds);
   const [saving, setSaving] = useState(false);
+  const magneticSave = useMagnetic();
 
   useEffect(() => {
     setDraft(pokemon.pickedIds);
@@ -131,6 +133,7 @@ export function MoveEditor({ pokemon, onSaved, onError }) {
           className="btn btn-primary"
           onClick={save}
           disabled={saving}
+          {...magneticSave}
         >
           {saving ? "Saving..." : "Save moves"}
         </button>

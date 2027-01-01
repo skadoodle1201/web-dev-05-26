@@ -433,16 +433,20 @@ button {
   cursor: pointer;
   background: rgba(255, 255, 255, 0.06);
   color: var(--ink);
+  /* --mx/--my are written by useMagnetic (0 0 when inactive). The vars
+     compose into every state transform so the magnetic offset and the
+     hover lift never fight over `transform`. */
+  transform: translate(var(--mx, 0px), var(--my, 0px));
   transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 
 .btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.13);
-  transform: translateY(-2px);
+  transform: translate(var(--mx, 0px), calc(var(--my, 0px) - 2px));
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translate(var(--mx, 0px), var(--my, 0px));
 }
 
 .btn:disabled {

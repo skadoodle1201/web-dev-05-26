@@ -1,4 +1,5 @@
 import { prettify, TEAM_SIZE, TypeBadges } from "./parts";
+import useMagnetic from "../micro/useMagnetic";
 
 function Slot({ member, index, side, selected, onSelect, onRemove }) {
   if (!member) {
@@ -63,6 +64,7 @@ export default function TeamBuilder({
   const filled = team.length;
   const complete = filled === TEAM_SIZE;
   const selected = team.find((member) => member.id === selectedId) || null;
+  const magneticContinue = useMagnetic();
 
   const slots = Array.from({ length: TEAM_SIZE }, (_, index) => ({
     member: team[index] || null,
@@ -148,6 +150,7 @@ export default function TeamBuilder({
           className="btn btn-primary btn-lg"
           onClick={onContinue}
           disabled={!complete}
+          {...magneticContinue}
         >
           {complete ? continueLabel : `Pick ${TEAM_SIZE - filled} more`}
         </button>

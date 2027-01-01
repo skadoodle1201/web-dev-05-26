@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { inviteUrlFor, readName, writeName } from "../net/socket";
 import useSquash from "../micro/useSquash";
+import useMagnetic from "../micro/useMagnetic";
 import { prettify } from "./parts";
 
 /* One half of the room: who they are, are they connected, is their team in,
@@ -66,6 +67,9 @@ export default function Lobby({
   // Toggle squash: fires once per ready-state flip. Must be called before
   // the early return below (hooks run unconditionally).
   const squashing = useSquash(Boolean(you && you.ready));
+  // Magnetic lean for the primary CTAs (mouse only, capped at 6px).
+  const magneticCreate = useMagnetic();
+  const magneticTeamCta = useMagnetic();
 
   const copyLink = async () => {
     try {
@@ -134,6 +138,7 @@ export default function Lobby({
             className="btn btn-primary btn-lg"
             disabled={busy || !connected || !name.trim()}
             onClick={() => mp.createRoom(name)}
+            {...magneticCreate}
           >
             Create room
           </button>
@@ -272,6 +277,7 @@ export default function Lobby({
           className="btn btn-primary btn-lg lobby-team-cta"
           onClick={onBuildTeam}
           disabled={busy}
+          {...magneticTeamCta}
         >
           {waitingForTeam ? "Set up your team" : "Set up your team"}
         </button>
