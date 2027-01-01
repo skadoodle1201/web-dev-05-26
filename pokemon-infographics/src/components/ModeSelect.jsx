@@ -1,6 +1,11 @@
+import useTilt from "../micro/useTilt";
+
 // First fork in the road: solo against the CPU, or a real room on the
 // server that a friend can join from another device.
 export default function ModeSelect({ onSelect, busy = false }) {
+  const soloTilt = useTilt();
+  const partyTilt = useTilt();
+
   return (
     <section className="mode-select">
       <header className="mode-head">
@@ -19,6 +24,7 @@ export default function ModeSelect({ onSelect, busy = false }) {
           className="mode-card"
           onClick={() => onSelect("solo")}
           disabled={busy}
+          {...soloTilt}
         >
           <span className="mode-kick">Single player</span>
           <span className="mode-title">Play solo</span>
@@ -33,6 +39,7 @@ export default function ModeSelect({ onSelect, busy = false }) {
           className="mode-card mode-card-hot"
           onClick={() => onSelect("party")}
           disabled={busy}
+          {...partyTilt}
         >
           <span className="mode-kick">Real time 1v1</span>
           <span className="mode-title">Play with friends</span>

@@ -1,10 +1,13 @@
 import { MAX_HP, prettify } from "./parts";
+import useTilt from "../micro/useTilt";
 
 /* --------------------------------------------------------- generic card */
 
 // The card used everywhere a pokemon is listed: the picker grid and any
 // other roster view.
 export function PokemonCard({ pokemon, taken = false, disabled = false, onSelect }) {
+  const tilt = useTilt();
+
   return (
     <button
       key={pokemon.id}
@@ -12,6 +15,7 @@ export function PokemonCard({ pokemon, taken = false, disabled = false, onSelect
       className="picker-card"
       disabled={disabled || taken}
       onClick={() => onSelect(pokemon.id)}
+      {...tilt}
     >
       <img src={pokemon.sprite} alt="" loading="lazy" />
       <span className="pokemon-id">#{pokemon.id}</span>

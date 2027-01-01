@@ -1,8 +1,11 @@
 import { prettify, TEAM_SIZE, TypeBadges } from "./parts";
 import useMagnetic from "../micro/useMagnetic";
+import useTilt from "../micro/useTilt";
 import ButtonSpinner from "../micro/ButtonSpinner";
 
 function Slot({ member, index, side, selected, onSelect, onRemove }) {
+  const tilt = useTilt();
+
   if (!member) {
     return (
       <div className={`team-slot team-slot-empty team-slot-${side}`}>
@@ -22,6 +25,7 @@ function Slot({ member, index, side, selected, onSelect, onRemove }) {
       role="button"
       tabIndex={0}
       onKeyDown={(event) => event.key === "Enter" && onSelect(member.id)}
+      {...tilt}
     >
       <button
         type="button"

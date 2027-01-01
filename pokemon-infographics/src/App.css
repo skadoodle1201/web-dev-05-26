@@ -980,13 +980,24 @@ button {
   cursor: pointer;
   text-align: center;
   color: var(--ink);
+  /* --tilt-x/--tilt-y written by useTilt (0deg when idle). */
+  transform: perspective(600px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
   transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .picker-card:hover:not(:disabled) {
-  transform: translateY(-3px);
+  transform: perspective(600px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateY(-3px);
   border-color: var(--gold);
   box-shadow: 0 10px 22px rgba(255, 203, 71, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker-card,
+  .picker-card:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .picker-card:disabled {
@@ -1177,14 +1188,33 @@ button {
   border-color: var(--you);
   /* clip-path clips outer shadows, so the glow has to be inset */
   box-shadow: inset 0 0 0 2px rgba(79, 140, 255, 0.55), inset 0 18px 40px rgba(79, 140, 255, 0.16);
-  transform: translateY(-3px);
+  transform: perspective(600px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateY(-3px);
 }
 
 .team-grid-enemy .team-slot-filled:hover,
 .team-grid-enemy .team-slot-filled.is-selected {
   border-color: var(--enemy);
   box-shadow: inset 0 0 0 2px rgba(255, 59, 48, 0.55), inset 0 18px 40px rgba(255, 59, 48, 0.16);
-  transform: translateY(-3px);
+  transform: perspective(600px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateY(-3px);
+}
+
+/* Velocity tilt (micro-interaction 8): idle slots carry the same
+   perspective transform so toggling tilt on/off never snaps. */
+.team-slot-filled {
+  transform: perspective(600px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-slot-filled,
+  .team-grid-you .team-slot-filled:hover,
+  .team-grid-you .team-slot-filled.is-selected,
+  .team-grid-enemy .team-slot-filled:hover,
+  .team-grid-enemy .team-slot-filled.is-selected {
+    transform: none;
+  }
 }
 
 .team-slot-filled.is-selected {
@@ -1370,13 +1400,24 @@ button {
   background: var(--panel);
   border: 1px solid var(--line);
   color: var(--ink);
+  /* --tilt-x/--tilt-y written by useTilt (0deg when idle). */
+  transform: perspective(700px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .mode-card:hover:not(:disabled) {
-  transform: translateY(-4px);
+  transform: perspective(700px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateY(-4px);
   border-color: var(--gold);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 203, 71, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-card,
+  .mode-card:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .mode-card:disabled {
