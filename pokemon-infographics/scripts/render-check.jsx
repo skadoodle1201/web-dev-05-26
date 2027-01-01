@@ -418,7 +418,7 @@ assert(
 const splashHtml = html(renderToString(<Splash error={null} />));
 
 assert(splashHtml.includes('class="splash"'), "fullscreen splash missing");
-assert(splashHtml.includes("Pokemon Arena"), "splash title missing");
+assert(splashHtml.includes("Battle of Pokemons"), "splash title missing");
 assert(splashHtml.includes("Loading pokemons"), "splash status missing");
 assert(splashHtml.includes('class="splash-bar"'), "loading trough missing");
 assert(

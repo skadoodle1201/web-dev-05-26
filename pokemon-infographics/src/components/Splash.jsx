@@ -19,7 +19,7 @@ export default function Splash({ error, onDismissError, leaving = false }) {
       <div className="splash-core">
         <span className="splash-mark">P</span>
         <p className="step-label">Round One</p>
-        <h1 className="splash-title">Pokemon Arena</h1>
+        <h1 className="splash-title">Battle of Pokemons</h1>
         <span className="slash-rule" />
         <p className="splash-sub">Loading pokemons…</p>
 

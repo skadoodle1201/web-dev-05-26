@@ -359,7 +359,7 @@ export default function App() {
           <div className="brand">
             <span className="brand-mark">P</span>
             <div>
-              <h1>Pokemon Arena</h1>
+              <h1>Battle of Pokemons</h1>
               <p>Two teams of {TEAM_SIZE}. One active pokemon at a time.</p>
             </div>
             <span className="brand-tag">Round One</span>

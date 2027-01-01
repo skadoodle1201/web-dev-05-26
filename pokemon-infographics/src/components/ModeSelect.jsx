@@ -9,7 +9,7 @@ export default function ModeSelect({ onSelect, busy = false }) {
   return (
     <section className="mode-select">
       <header className="mode-head">
-        <p className="step-label">Pokemon Arena</p>
+        <p className="step-label">Battle of Pokemons</p>
         <h1>Choose your battle</h1>
         <span className="slash-rule" />
         <p className="mode-sub">
