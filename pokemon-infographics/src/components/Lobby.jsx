@@ -2,6 +2,7 @@ import { useState } from "react";
 import { inviteUrlFor, readName, writeName } from "../net/socket";
 import useSquash from "../micro/useSquash";
 import useMagnetic from "../micro/useMagnetic";
+import useHoldToConfirm from "../micro/useHoldToConfirm";
 import { prettify } from "./parts";
 
 /* One half of the room: who they are, are they connected, is their team in,
@@ -70,6 +71,13 @@ export default function Lobby({
   // Magnetic lean for the primary CTAs (mouse only, capped at 6px).
   const magneticCreate = useMagnetic();
   const magneticTeamCta = useMagnetic();
+  // Hold-to-confirm on the destructive "Leave room" action. Declared
+  // here (before the early return below) so hooks always run; the
+  // callback reads the latest props via confirmRef inside the hook.
+  const leaveHold = useHoldToConfirm(async () => {
+    await mp.leaveRoom();
+    onExit();
+  });
 
   const copyLink = async () => {
     try {
@@ -301,13 +309,12 @@ export default function Lobby({
       <div className="lobby-foot">
         <button
           type="button"
-          className="btn btn-ghost"
-          onClick={async () => {
-            await mp.leaveRoom();
-            onExit();
-          }}
+          className={`btn btn-ghost holdable${
+            leaveHold.holding ? " is-holding" : ""
+          }${leaveHold.armed ? " is-armed" : ""}`}
+          {...leaveHold.holdProps}
         >
-          &larr; Leave room
+          {leaveHold.armed ? "← Click again to leave" : "← Leave room"}
         </button>
       </div>
     </section>

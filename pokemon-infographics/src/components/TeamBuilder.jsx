@@ -1,10 +1,14 @@
 import { prettify, TEAM_SIZE, TypeBadges } from "./parts";
 import useMagnetic from "../micro/useMagnetic";
 import useTilt from "../micro/useTilt";
+import useHoldToConfirm from "../micro/useHoldToConfirm";
 import ButtonSpinner from "../micro/ButtonSpinner";
 
 function Slot({ member, index, side, selected, onSelect, onRemove }) {
   const tilt = useTilt();
+  // Destructive removal: hold 1.2s, or activate twice (second path is
+  // the keyboard/accessible one - Enter/Space works like a click).
+  const removeHold = useHoldToConfirm(() => onRemove(member && member.id));
 
   if (!member) {
     return (
@@ -29,11 +33,18 @@ function Slot({ member, index, side, selected, onSelect, onRemove }) {
     >
       <button
         type="button"
-        className="slot-remove"
-        aria-label={`Remove ${member.name}`}
+        className={`slot-remove holdable${
+          removeHold.holding ? " is-holding" : ""
+        }${removeHold.armed ? " is-armed" : ""}`}
+        aria-label={
+          removeHold.armed
+            ? `Confirm remove ${member.name}`
+            : `Remove ${member.name}`
+        }
+        {...removeHold.holdProps}
         onClick={(event) => {
           event.stopPropagation();
-          onRemove(member.id);
+          removeHold.holdProps.onClick(event);
         }}
       >
         &times;

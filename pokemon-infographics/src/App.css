@@ -547,6 +547,46 @@ button {
   background: rgba(255, 255, 255, 0.08);
 }
 
+/* --- micro-interaction 9: hold to confirm ----------------------------
+   Only on destructive actions (Lobby "Leave room", team-slot remove).
+   A fill sweeps across the button over 1.2s while held; releasing early
+   cancels. The accessible path is a second activation (click/Enter/
+   Space twice), which never needs a hold. */
+.holdable {
+  position: relative;
+  overflow: hidden;
+}
+
+.holdable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 59, 48, 0.42);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.holdable.is-holding::after {
+  transform: scaleX(1);
+  transition: transform 1.2s linear;
+}
+
+.holdable.is-armed {
+  border-color: var(--enemy);
+  color: #fff;
+  background: rgba(179, 18, 31, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No sweeping fill: the armed state (colour + label) still fully
+     communicates what will happen. */
+  .holdable::after {
+    display: none;
+  }
+}
+
 /* ---------------------------------------------------------------- types */
 
 .types {
