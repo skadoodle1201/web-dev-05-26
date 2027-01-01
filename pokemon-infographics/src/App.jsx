@@ -59,6 +59,9 @@ export default function App() {
   const [enemyTeam, setEnemyTeam] = useState([]);
 
   const [pickerSide, setPickerSide] = useState(null);
+  // Viewport point of the button that opened the picker - the dialog
+  // scales out from there instead of always from the screen center.
+  const [pickerOrigin, setPickerOrigin] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [error, setError] = useState(null);
 
@@ -283,7 +286,7 @@ export default function App() {
       roster,
       selectedId,
       onSelectMember: setSelectedId,
-      onOpenPicker: () => setPickerSide(side),
+      onOpenPicker: (event) => openPicker(side, event),
       onRemove: (id) => removeFromTeam(side, id),
       onRandom: () => fillEmptySlots(side),
       editor: editorFor(side),
@@ -304,6 +307,18 @@ export default function App() {
     };
   };
 
+  const openPicker = (side, event) => {
+    const rect = event && event.currentTarget
+      ? event.currentTarget.getBoundingClientRect()
+      : null;
+    setPickerOrigin(
+      rect
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : null,
+    );
+    setPickerSide(side);
+  };
+
   // Multiplayer only ever builds your own half - the opponent builds theirs
   // in their own browser, and the server refuses anything but 3 pokemon.
   const mpBuildProps = {
@@ -315,7 +330,7 @@ export default function App() {
     roster,
     selectedId,
     onSelectMember: setSelectedId,
-    onOpenPicker: () => setPickerSide("you"),
+    onOpenPicker: (event) => openPicker("you", event),
     onRemove: (id) => removeFromTeam("you", id),
     onRandom: () => fillEmptySlots("you"),
     editor: editorFor("you"),
@@ -405,6 +420,7 @@ export default function App() {
               ? "Add to your team"
               : "Add to the enemy team"
           }
+          origin={pickerOrigin}
           roster={roster}
           disabledIds={teamOf(pickerSide).map((member) => member.id)}
           onSelect={(id) => addToTeam(pickerSide, id)}

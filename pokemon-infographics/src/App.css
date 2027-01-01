@@ -788,6 +788,27 @@ button {
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
+  /* --- micro-interaction 5: origin-aware open -----------------------
+     transform-origin is set inline from the trigger button's rect
+     (Picker.jsx); falls back to center when no origin is given. */
+  animation: picker-in var(--dur-base) var(--ease-out);
+}
+
+@keyframes picker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker {
+    animation: none;
+  }
 }
 
 .picker-head {
