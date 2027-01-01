@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>#<%= pokemon.id %> <%= pokemon.name %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <nav><a href="/pokemon">&larr; back to all pokemons</a></nav>
+
+    <article class="pokemon-detail">
+      <header>
+        <% if (pokemon.sprite) { %>
+        <img src="<%= pokemon.sprite %>" alt="<%= pokemon.name %>" />
+        <% } %>
+        <div>
+          <span class="pokemon-id">#<%= pokemon.id %></span>
+          <h1><%= pokemon.name %></h1>
+          <div class="types">
+            <% pokemon.types.forEach((type) => { %>
+            <span class="type type-<%= type.name %>"><%= type.name %></span>
+            <% }) %>
+          </div>
+          <p class="base-score">Base score: <%= pokemon.baseScore %></p>
+
+          <% if (chosen && chosen.id === pokemon.id) { %>
+          <p class="chosen-tag">&#10003; This is your pokemon</p>
+          <a class="link-muted" href="/choose?clear=1">(change)</a>
+          <% } else { %>
+          <a class="choose-btn choose-btn-lg" href="/choose?id=<%= pokemon.id %>">
+            Play with <%= pokemon.name %>
+          </a>
+          <% } %>
+        </div>
+      </header>
+
+      <section>
+        <h2>Moves <span class="hint">max <%= maxMoves %></span></h2>
+
+        <ul class="move-set" id="move-set">
+          <% pokemon.moveSet.forEach((move) => { %>
+          <li class="move-slot">
+            <span class="move-slot-index">slot <%= move.index %></span>
+            <span class="move-name"><%= move.name %></span>
+            <span class="move-stats">
+              power <%= move.power %> &middot; accuracy <%= move.accuracy %>%
+            </span>
+          </li>
+          <% }) %>
+        </ul>
+
+        <p class="hint-block">
+          Pick fewer than <%= maxMoves %> and
+          <strong><%= tackle.name %></strong> takes slot 0 (power 10, accuracy 100).
+          Your moves shift into the slots after it.
+        </p>
+      </section>
+
+      <section>
+        <h2>Pick your moves</h2>
+
+        <div class="toolbar">
+          <input
+            id="move-search"
+            type="search"
+            placeholder="Search <%= pokemon.availableMoves.length %> moves..."
+            autocomplete="off"
+            aria-label="Search moves"
+          />
+          <span id="move-count" class="move-count"></span>
+        </div>
+
+        <ul class="move-picker" id="move-picker">
+          <% pokemon.availableMoves
+            .slice()
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach((move) => { %>
+          <li data-name="<%= move.name %>">
+            <label>
+              <input
+                type="checkbox"
+                class="move-check"
+                value="<%= move.id %>"
+                data-name="<%= move.name %>"
+                <%= pokemon.pickedIds.includes(move.id) ? "checked" : "" %>
+              />
+              <span><%= move.name %></span>
+            </label>
+          </li>
+          <% }) %>
+        </ul>
+
+        <p id="no-moves" class="no-results" hidden>No move matches that search.</p>
+
+        <div class="move-actions">
+          <button type="button" id="save-moves" class="choose-btn">Save moves</button>
+          <a class="link-muted" href="/choose-moves?pokemon=<%= pokemon.id %>&clear=1">
+            reset to default
+          </a>
+        </div>
+
+        <p id="move-warning" class="move-warning" hidden>
+          You can only pick <%= maxMoves %> moves.
+        </p>
+      </section>
+
+      <section class="meta">
+        <h2>Info</h2>
+        <p>Height: <%= pokemon.height / 10 %> m</p>
+        <p>Weight: <%= pokemon.weight / 10 %> kg</p>
+      </section>
+    </article>
+
+    <script>
+      (() => {
+        const MAX = <%= maxMoves %>;
+        const POKEMON_ID = <%= pokemon.id %>;
+        const TACKLE = { id: <%= tackle.id %>, name: "<%= tackle.name %>" };
+
+        // Same rule as the server: power/accuracy come from the final slot index.
+        const statsForIndex = (i) => ({
+          power: i < 1 ? 10 : 15 * 2 ** (i - 1),
+          accuracy: i < 1 ? 100 : 100 - 15 * 2 ** (i - 1),
+        });
+
+        const checkboxes = Array.from(document.querySelectorAll(".move-check"));
+        const setEl = document.getElementById("move-set");
+        const warning = document.getElementById("move-warning");
+        const search = document.getElementById("move-search");
+        const moveCount = document.getElementById("move-count");
+        const noMoves = document.getElementById("no-moves");
+
+        // Selection order is the slot order, so keep it as an array of picks.
+        const picked = checkboxes
+          .filter((box) => box.checked)
+          .map((box) => ({ id: Number(box.value), name: box.dataset.name }));
+
+        const slotsFor = (selection) =>
+          selection.length < MAX ? [TACKLE, ...selection] : selection;
+
+        const render = () => {
+          setEl.innerHTML = slotsFor(picked)
+            .map((move, i) => {
+              const stats = statsForIndex(i);
+              return `<li class="move-slot">
+                <span class="move-slot-index">slot ${i}</span>
+                <span class="move-name">${move.name}</span>
+                <span class="move-stats">power ${stats.power} &middot; accuracy ${stats.accuracy}%</span>
+              </li>`;
+            })
+            .join("");
+        };
+
+        checkboxes.forEach((box) => {
+          box.addEventListener("change", () => {
+            const entry = { id: Number(box.value), name: box.dataset.name };
+            const at = picked.findIndex((move) => move.id === entry.id);
+
+            if (box.checked) {
+              if (picked.length >= MAX) {
+                box.checked = false;
+                warning.hidden = false;
+                setTimeout(() => (warning.hidden = true), 2000);
+                return;
+              }
+              if (at === -1) picked.push(entry);
+            } else if (at !== -1) {
+              picked.splice(at, 1);
+            }
+
+            render();
+          });
+        });
+
+        search.addEventListener("input", () => {
+          const query = search.value.trim().toLowerCase();
+          let visible = 0;
+
+          for (const item of document.querySelectorAll("#move-picker li")) {
+            const match = !query || item.dataset.name.includes(query);
+            item.hidden = !match;
+            if (match) visible += 1;
+          }
+
+          moveCount.textContent = `${visible} moves`;
+          noMoves.hidden = visible !== 0;
+        });
+
+        document.getElementById("save-moves").addEventListener("click", () => {
+          const ids = picked.map((move) => move.id).join(",");
+          window.location.href = `/choose-moves?pokemon=${POKEMON_ID}&moves=${ids}`;
+        });
+
+        moveCount.textContent = `${checkboxes.length} moves`;
+        render();
+      })();
+    </script>
+  </body>
+</html>

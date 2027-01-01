@@ -1,0 +1,4 @@
+dist/
+.tmp-ssr/
+node_modules/
+*.local

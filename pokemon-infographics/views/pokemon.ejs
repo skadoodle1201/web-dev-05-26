@@ -3,29 +3,86 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Choose your Pokemon</title>
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <h1>Pokemon List</h1>
-    <h3>Total Number of pokemons : <%= count %></h3>
-    <ul><% pokemons.forEach((pokemon)=> { %>
-      <li><%= pokemon.name %></li>
-      <% }); %>
+    <header>
+      <h1>Choose your Pokemon</h1>
+      <p>Total pokemons: <%= count %></p>
+
+      <% if (chosen) { %>
+      <div class="chosen-banner">
+        You are playing with
+        <a href="/pokemon?id=<%= chosen.id %>"><strong><%= chosen.name %></strong></a>
+        <a class="link-muted" href="/choose?clear=1">(change)</a>
+      </div>
+      <% } else { %>
+      <div class="chosen-banner empty">
+        You have not picked a pokemon yet &mdash; tap any card below.
+      </div>
+      <% } %>
+    </header>
+
+    <div class="toolbar">
+      <input
+        id="search"
+        type="search"
+        placeholder="Search by name or number..."
+        autocomplete="off"
+        aria-label="Search pokemons"
+      />
+      <span id="result-count"></span>
+    </div>
+
+    <ul class="pokemon-grid" id="pokemon-list">
+      <% pokemons.forEach((pokemon) => { %>
+      <li
+        class="pokemon-card <%= chosen && chosen.id === pokemon.id ? 'chosen' : '' %>"
+        data-search="<%= pokemon.name %> <%= pokemon.id %> #<%= pokemon.id %>"
+      >
+        <a href="/pokemon?id=<%= pokemon.id %>">
+          <img
+            src="<%= pokemon.sprite %>"
+            alt="<%= pokemon.name %>"
+            loading="lazy"
+            onerror="this.classList.add('missing')"
+          />
+          <span class="pokemon-id">#<%= pokemon.id %></span>
+          <span class="pokemon-name"><%= pokemon.name %></span>
+        </a>
+        <a class="choose-btn" href="/choose?id=<%= pokemon.id %>">Choose</a>
+      </li>
+      <% }) %>
     </ul>
 
-    <% if(previous) { %>
-      <a href=<%= previous %>>
-        <button <%= previous === null ? 'disabled' : '' %>>previous</button>
-      </a>
-    <%}%> 
+    <p id="no-results" class="no-results" hidden>No pokemon matches that search.</p>
 
-    <% if(next) { %>
-      <a href=<%= next %>>
-        <button <%= next === null ? 'disabled' : '' %>>next</button>
-      </a>
-    <%}%> 
+    <script>
+      const input = document.getElementById("search");
+      const cards = Array.from(document.querySelectorAll("#pokemon-list .pokemon-card"));
+      const countLabel = document.getElementById("result-count");
+      const noResults = document.getElementById("no-results");
+      const total = cards.length;
 
+      const update = () => {
+        const query = input.value.trim().toLowerCase();
+        let visible = 0;
 
+        for (const card of cards) {
+          const match = !query || card.dataset.search.includes(query);
+          card.hidden = !match;
+          if (match) visible += 1;
+        }
 
+        countLabel.textContent = query
+          ? `${visible} of ${total}`
+          : `${total} pokemons`;
+        noResults.hidden = visible !== 0;
+      };
+
+      input.addEventListener("input", update);
+      update();
+    </script>
   </body>
 </html>
