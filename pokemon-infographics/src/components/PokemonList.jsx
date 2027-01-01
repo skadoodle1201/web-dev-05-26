@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import useSearchExpand from "../micro/useSearchExpand";
 import { PokemonCard } from "./PokemonCard";
 
 // The searchable roster list. It owns the query and renders the dialog
@@ -11,6 +12,10 @@ export default function PokemonList({
   disabledIds = [],
 }) {
   const [query, setQuery] = useState("");
+  // autoFocus on the field means it is focused on mount -> start expanded.
+  const { expanded, expand, inputProps } = useSearchExpand({
+    initialExpanded: true,
+  });
 
   useEffect(() => {
     const onKey = (event) => event.key === "Escape" && onClose();
@@ -37,9 +42,15 @@ export default function PokemonList({
         <input
           autoFocus
           type="search"
+          className={expanded ? "search-field" : "search-field is-compact"}
           placeholder={`Search ${roster.length} pokemons...`}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            // Typing into a collapsed field widens it immediately.
+            if (event.target.value) expand();
+          }}
+          {...inputProps}
         />
         <button type="button" className="btn btn-ghost" onClick={onClose}>
           Close
