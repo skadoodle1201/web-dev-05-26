@@ -168,10 +168,9 @@ app.get("/pokemon", async (req, res) => {
 // eslint-disable-next-line no-unused-vars
 app.use((error, _req, res, _next) => {
   const status = error.response?.status === 404 ? 404 : 500;
-  const message =
-    status === 404
-      ? `No pokemon found for "${error.config?.url || ""}"`
-      : "Something went wrong";
+  // Never echo the upstream URL or request details back to the client -
+  // that is internal topology, not user-facing information.
+  const message = status === 404 ? "Not found." : "Something went wrong";
 
   console.log("Request failed", error.message);
 

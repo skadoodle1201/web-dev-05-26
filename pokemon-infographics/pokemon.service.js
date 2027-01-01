@@ -12,8 +12,24 @@ const getPokemonList = async (offset, limit) => {
   return response.data;
 };
 
+// PokeAPI ids are numbers (25) or kebab-case names (mr-mime, ho-oh).
+// Reject anything else BEFORE it is concatenated into an upstream URL, so
+// path traversal (../), query/fragment injection (?, #) or protocol tricks
+// can never steer the server-side request anywhere unexpected.
+const VALID_POKEMON_KEY = /^(?:\d{1,7}|[a-z0-9][a-z0-9-]{0,40})$/i;
+
 const getPokemon = async (idOrName) => {
-  const response = await axios.get(`${POKEMON_API}/pokemon/${idOrName}`);
+  const key = String(idOrName ?? "");
+
+  if (!VALID_POKEMON_KEY.test(key)) {
+    const error = new Error(`Rejected invalid pokemon key: ${key.slice(0, 40)}`);
+    // Shape it like an axios 404 so every existing caller's catch block
+    // (status === 404 -> user-facing "not found", else 500) keeps working.
+    error.response = { status: 404 };
+    throw error;
+  }
+
+  const response = await axios.get(`${POKEMON_API}/pokemon/${key}`);
   return response.data;
 };
 
