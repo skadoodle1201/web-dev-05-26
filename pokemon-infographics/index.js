@@ -169,10 +169,15 @@ app.get("/pokemon", async (req, res) => {
 app.use((error, _req, res, _next) => {
   const status = error.response?.status === 404 ? 404 : 500;
   // Never echo the upstream URL or request details back to the client -
-  // that is internal topology, not user-facing information.
+  // that is internal topology, not user-facing information. In development
+  // the message goes to the console only; production logs stay generic too.
   const message = status === 404 ? "Not found." : "Something went wrong";
 
-  console.log("Request failed", error.message);
+  if (process.env.NODE_ENV === "production") {
+    console.error(`[${status}] ${error.message}`);
+  } else {
+    console.error("Request failed", error.message);
+  }
 
   res.status(status).json({ message });
 });

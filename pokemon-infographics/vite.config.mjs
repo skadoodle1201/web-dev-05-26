@@ -4,6 +4,11 @@ import react from "@vitejs/plugin-react";
 // The Express backend owns /api, so the dev server hands those requests over.
 export default defineConfig({
   plugins: [react()],
+  // Never ship source maps: they expose the original source to anyone who
+  // opens devtools on the deployed site.
+  build: {
+    sourcemap: false,
+  },
   server: {
     port: 5173,
     proxy: {
