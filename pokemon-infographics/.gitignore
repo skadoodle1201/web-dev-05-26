@@ -2,3 +2,16 @@ dist/
 .tmp-ssr/
 node_modules/
 *.local
+
+# Secrets and local config - never commit (values live in .env.example).
+.env
+.env.*
+!.env.example
+
+# Unrelated course exercises kept on disk but out of git and deploys.
+web-dev-05-26/
+
+# Windows/editor artifacts.
+nul
+*.log
+.DS_Store
