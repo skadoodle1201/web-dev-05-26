@@ -78,6 +78,14 @@ export default function TeamBuilder({
         <p className="builder-sub">{subtitle}</p>
 
         <div className="progress" aria-label={`${filled} of ${TEAM_SIZE} picked`}>
+          {/* micro-interaction 3: a pill glides to the newest filled dot.
+              Position is pure CSS: dots are 9px wide with an 8px gap, so
+              each step is exactly 17px. */}
+          <span
+            className={`progress-pill${filled > 0 ? " on" : ""}`}
+            style={{ "--pill": Math.max(filled - 1, 0) }}
+            aria-hidden="true"
+          />
           {Array.from({ length: TEAM_SIZE }, (_, i) => (
             <span
               key={i}

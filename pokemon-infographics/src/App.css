@@ -979,6 +979,7 @@ button {
 }
 
 .progress {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -989,7 +990,42 @@ button {
   border: 1px solid var(--line);
 }
 
+/* --- micro-interaction 3: gliding pill --------------------------------
+   Slides to the newest filled dot. Dot centers: 18px padding + i*17px
+   (9px dot + 8px gap) + 4.5px half-dot; pill is 21px wide so its left
+   edge sits at 12px + i*17px. Pure CSS - no measurement code. */
+.progress-pill {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 21px;
+  height: 21px;
+  margin-top: -10.5px;
+  border-radius: 50%;
+  background: rgba(255, 203, 71, 0.14);
+  border: 1px solid rgba(255, 203, 71, 0.55);
+  opacity: 0;
+  transform: translateX(calc(var(--pill, 0) * 17px)) scale(0.6);
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+
+.progress-pill.on {
+  opacity: 1;
+  transform: translateX(calc(var(--pill, 0) * 17px)) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-pill {
+    transition: none;
+  }
+}
+
 .progress-dot {
+  position: relative;
+  z-index: 1;
   width: 9px;
   height: 9px;
   border-radius: 50%;
