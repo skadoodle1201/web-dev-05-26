@@ -1,5 +1,7 @@
 const express = require("express");
 
+const { sameSiteGuard } = require("./security");
+
 const {
   getPokemon,
   getAllPokemonList,
@@ -67,7 +69,7 @@ router.get("/me", async (req, res, next) => {
 });
 
 // POST /api/choose { id } -> remember who the player is playing with.
-router.post("/choose", async (req, res, next) => {
+router.post("/choose", sameSiteGuard, async (req, res, next) => {
   try {
     const pokemon = await findPokemonById(req.body?.id);
     if (!pokemon) return notFound(res, `No pokemon found for "${req.body?.id}"`);
@@ -80,7 +82,7 @@ router.post("/choose", async (req, res, next) => {
 });
 
 // POST /api/choose-moves { pokemon, moves } -> at most MAX_MOVES, order matters.
-router.post("/choose-moves", async (req, res, next) => {
+router.post("/choose-moves", sameSiteGuard, async (req, res, next) => {
   try {
     const { pokemon: pokemonId, moves } = req.body || {};
 

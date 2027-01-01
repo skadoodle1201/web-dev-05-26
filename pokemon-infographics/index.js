@@ -26,11 +26,37 @@ const { MAX_MOVES, TACKLE, statsForIndex } = require("./move-set");
 // The room / battle socket layer - owns every WebSocket the app speaks.
 const attachSocket = require("./server/socket");
 
+const { securityHeaders, createTracker, rateLimit, sameSiteGuard } = require("./security");
+
 const app = express();
 
 app.set("view engine", "ejs");
 
-app.use(express.json());
+// Behind a proxy (Vercel) req.ip and req.secure are only right when Express
+// trusts the first proxy hop - needed for rate limiting and HSTS.
+if (process.env.TRUST_PROXY) app.set("trust proxy", 1);
+
+// Do not advertise the framework.
+app.disable("x-powered-by");
+
+// Hardened response headers on every route (CSP, nosniff, framing, ...).
+app.use(securityHeaders);
+
+// Two tiers: a generous floor for everything (page loads pull a handful of
+// assets) and a tighter one for /api, which proxies PokeAPI and must not be
+// usable as a free upstream-relay.
+const floorLimit = rateLimit(
+  createTracker({ windowMs: 60_000, max: 600 }),
+  { message: "Too many requests, slow down." },
+);
+const apiLimit = rateLimit(
+  createTracker({ windowMs: 60_000, max: 120 }),
+  { message: "Too many API requests, slow down." },
+);
+
+app.use(floorLimit);
+
+app.use(express.json({ limit: "32kb" }));
 
 // The React build is what "/" serves; public/ keeps the legacy styles for
 // the server rendered views.
@@ -40,7 +66,7 @@ app.use(express.static("dist"));
 // ---------------------------------------------------------------------------
 // JSON API - consumed by the React app (src/App.jsx)
 // ---------------------------------------------------------------------------
-app.use("/api", apiRouter);
+app.use("/api", apiLimit, apiRouter);
 
 // ---------------------------------------------------------------------------
 // Server rendered views
@@ -50,7 +76,9 @@ app.get("/", (_req, res) => {
 });
 
 // Pick (or clear) the pokemon the player wants to play with.
-app.get("/choose", async (req, res) => {
+// sameSiteGuard: this route mutates cookies, so a cross-site link must not
+// be able to trigger it with the victim's ambient credentials.
+app.get("/choose", sameSiteGuard, async (req, res) => {
   const { id, clear } = req.query;
 
   if (clear !== undefined) {
@@ -71,7 +99,7 @@ app.get("/choose", async (req, res) => {
 
 // Pick the moves (max 3) for a pokemon. Order matters: the slot a move lands
 // in decides its power and accuracy. Fewer than 3 -> Tackle fills slot 0.
-app.get("/choose-moves", async (req, res) => {
+app.get("/choose-moves", sameSiteGuard, async (req, res) => {
   const { pokemon: pokemonId, moves, clear } = req.query;
 
   const rosterEntry = await findPokemonById(pokemonId);
