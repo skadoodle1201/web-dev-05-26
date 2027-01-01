@@ -1,45 +1,66 @@
-const axios = require("axios");
+const service = require("./pokemon.service");
+const { toPokemon } = require("./pokemon.mapper");
+const { buildMoveSet, DEFAULT_IDS, TACKLE } = require("./move-set");
 
-const POKEMON_API = process.env.POKEAPI;
-const DOMAIN = process.env.DOMAIN;
+const getPokemonListPage = async (offset, limit) => {
+  const page = await service.getPokemonListPage(offset, limit);
 
-const getPokemonList = async (offset, limit) => {
-  const response = await axios.get(
-    `${POKEMON_API}/pokemon/?offset=${offset}&limit=${limit}`,
-  );
+  const pokemons = page.results
+    .filter(({ raw }) => raw)
+    .map(({ raw }) => toPokemon(raw));
 
-  const nextParams = response.data.next ? response.data.next.split("?") : [];
-
-  const prevParams = response.data.previous
-    ? response.data.previous.split("?")
-    : [];
-
-  let nextUrl = null,
-    prevUrl = null;
-
-  if (nextParams.length) {
-    nextUrl = `${DOMAIN}/pokemon/?` + nextParams[1];
-  }
-
-  if (prevParams.length) {
-    prevUrl = `${DOMAIN}/pokemon/?` + prevParams[1];
-  }
-  const pokemonData = {
-    count: response.data.count,
-    results: response.data.results,
-    next: nextUrl,
-    previous: prevUrl,
+  return {
+    pokemons,
+    count: page.count,
+    offset,
+    limit,
+    nextOffset: offset + limit < page.count ? offset + limit : null,
+    previousOffset: offset > 0 ? Math.max(offset - limit, 0) : null,
   };
-
-  return pokemonData;
 };
 
-const getPokemon = async (id) => {
-  const response = await axios.get(`${POKEMON_API}/pokemon/${id}`);
-  return response.data;
+// selectedMoveIds === null  -> player never picked, fall back to the first 3
+// selectedMoveIds === []    -> player cleared them, so Tackle is all they get
+const getPokemon = async (idOrName, selectedMoveIds = null) => {
+  const raw = await service.getPokemon(idOrName);
+  const pokemon = toPokemon(raw);
+
+  const pickedIds =
+    selectedMoveIds === null ? DEFAULT_IDS(pokemon.availableMoves) : selectedMoveIds;
+
+  const moveSet = buildMoveSet(pickedIds, pokemon.availableMoves);
+
+  return {
+    ...pokemon,
+    moveSet,
+    // Exactly what the checkboxes should show back, Tackle excluded.
+    pickedIds: moveSet
+      .filter((move) => move.id !== TACKLE.id)
+      .map((move) => move.id),
+  };
+};
+
+// Everything from the roster cache, no per-pokemon API calls.
+const getAllPokemonList = async () => {
+  const all = await service.getAllPokemon();
+
+  return {
+    count: all.length,
+    pokemons: all.map((pokemon) => ({
+      ...pokemon,
+      sprite: service.spriteUrlFor(pokemon.id),
+    })),
+  };
+};
+
+const findPokemonById = async (id) => {
+  const all = await service.getAllPokemon();
+  return all.find((pokemon) => pokemon.id === Number(id)) || null;
 };
 
 module.exports = {
-  getPokemonList,
+  getPokemonListPage,
   getPokemon,
+  getAllPokemonList,
+  findPokemonById,
 };
