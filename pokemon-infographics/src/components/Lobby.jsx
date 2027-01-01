@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { inviteUrlFor, readName, writeName } from "../net/socket";
+import useSquash from "../micro/useSquash";
 import { prettify } from "./parts";
 
 /* One half of the room: who they are, are they connected, is their team in,
@@ -61,6 +62,10 @@ export default function Lobby({
     : null;
 
   const inviteUrl = inRoom ? inviteUrlFor(lobby.roomId) : "";
+
+  // Toggle squash: fires once per ready-state flip. Must be called before
+  // the early return below (hooks run unconditionally).
+  const squashing = useSquash(Boolean(you && you.ready));
 
   const copyLink = async () => {
     try {
@@ -274,7 +279,9 @@ export default function Lobby({
 
       <button
         type="button"
-        className={`btn btn-lg lobby-ready${you && you.ready ? " is-ready" : ""}`}
+        className={`btn btn-lg lobby-ready${you && you.ready ? " is-ready" : ""}${
+          squashing ? " is-squash" : ""
+        }`}
         disabled={!canReady && !(you && you.ready)}
         onClick={() => mp.setReady(!(you && you.ready))}
       >

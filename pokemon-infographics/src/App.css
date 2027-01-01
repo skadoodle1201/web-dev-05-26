@@ -1646,6 +1646,34 @@ button {
   color: #06130c;
 }
 
+/* --- micro-interaction 4: toggle squash ------------------------------
+   Applied for one 260ms keyframe run each time the ready state flips.
+   transform-only, so the button never reflows. */
+.lobby-ready.is-squash {
+  animation: toggle-squash var(--dur-slow) var(--ease-spring);
+}
+
+@keyframes toggle-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.03, 0.9);
+  }
+  70% {
+    transform: scale(0.98, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-ready.is-squash {
+    animation: none;
+  }
+}
+
 /* ------------------------------------------------- multiplayer arena */
 
 /* The battle screen fills the shell exactly like solo does. */
