@@ -184,11 +184,78 @@ const PORT = process.env.PORT || 3000;
 // port serves the build, the JSON API and the realtime rooms.
 const server = http.createServer(app);
 
+/* ---------------------------------------------------------- socket CORS */
+
+// The page is served from this same origin, so browser handshakes normally
+// carry an Origin equal to our own host. Anything else must be explicitly
+// allowed: ALLOWED_ORIGINS (comma separated) plus the DOMAIN env var.
+// No Origin header (curl, native clients, server-side) is allowed through -
+// CORS is a browser mechanism and cannot apply there.
+const extraOrigins = new Set(
+  [
+    ...(process.env.ALLOWED_ORIGINS || "").split(","),
+    process.env.DOMAIN || "",
+  ]
+    .map((value) => value.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
+);
+
+const socketOriginAllowed = (origin, handshake) => {
+  if (!origin) return true;
+  if (extraOrigins.has(origin)) return true;
+
+  try {
+    const fromOrigin = new URL(origin);
+
+    // Same host, any scheme/port: covers LAN play (http://192.168.x.x:3000
+    // served and consumed on the same box) without hardcoding addresses.
+    const host = String(handshake.headers.host || "");
+    if (fromOrigin.host === host) return true;
+
+    // Loopback origins are always fine: a remote attacker's page can never
+    // be served from localhost. This is also how the Vite dev server reaches
+    // us (Origin localhost:5173 -> proxied handshake Host localhost:3000).
+    if (["localhost", "127.0.0.1", "[::1]"].includes(fromOrigin.hostname)) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+};
+
 const io = new Server(server, {
-  // A friend joining from another device on the network connects straight to
-  // this origin; the Vite dev server proxies /socket.io instead.
-  cors: { origin: "*", methods: ["GET", "POST"] },
+  // Enforcement happens in the io.use() gate below (it also has the
+  // handshake headers); cors here only negotiates the actual response
+  // headers for requests that gate allows.
+  cors: {
+    origin: (origin, callback) => callback(null, true),
+    methods: ["GET", "POST"],
+  },
   maxHttpBufferSize: 256 * 1024,
+});
+
+// Per-IP connection limiter so nobody can open thousands of sockets and
+// exhaust the room manager. Generous enough for real players + reconnects.
+const socketConnects = createTracker({ windowMs: 60_000, max: 60 });
+
+io.use((socket, next) => {
+  const origin = socket.handshake.headers.origin;
+
+  if (!socketOriginAllowed(origin, socket.handshake)) {
+    return next(new Error("Origin not allowed."));
+  }
+
+  const ip = socket.handshake.address || "unknown";
+  const { allowed, retryAfterMs } = socketConnects.check(ip);
+  if (!allowed) {
+    return next(
+      new Error(`Too many connections, retry in ${Math.ceil(retryAfterMs / 1000)}s.`),
+    );
+  }
+
+  return next();
 });
 
 attachSocket(io);
