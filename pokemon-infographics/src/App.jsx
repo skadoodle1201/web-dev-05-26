@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as api from "./api";
 import "./App.css";
 import "./arena.css";
@@ -61,6 +61,25 @@ export default function App() {
   const [pickerSide, setPickerSide] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [error, setError] = useState(null);
+
+  // Skeleton handoff: keep the splash mounted for one fade duration after
+  // boot finishes so it crossfades out over the real content instead of
+  // vanishing in a single frame. Only ever fires on the loading->next edge.
+  const [splashLeaving, setSplashLeaving] = useState(false);
+  const previousPhase = useRef(phase);
+
+  // useLayoutEffect so the fade starts in the same paint as the content
+  // swap - with useEffect the splash would hard-unmount for one frame.
+  useLayoutEffect(() => {
+    const previous = previousPhase.current;
+    previousPhase.current = phase;
+
+    if (previous !== "loading" || phase === "loading") return undefined;
+
+    setSplashLeaving(true);
+    const timer = setTimeout(() => setSplashLeaving(false), 260);
+    return () => clearTimeout(timer);
+  }, [phase]);
 
   /* ------------------------------------------------------------- boot */
 
@@ -332,6 +351,10 @@ export default function App() {
 
       {phase === "loading" ? (
         <Splash error={error} onDismissError={() => setError(null)} />
+      ) : splashLeaving ? (
+        // One frame of overlap: the splash fades out over the content that
+        // just finished loading instead of hard-cutting to it.
+        <Splash error={null} onDismissError={() => {}} leaving />
       ) : (
         error && (
           <p className="error-banner" onClick={() => setError(null)}>

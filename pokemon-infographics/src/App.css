@@ -381,6 +381,24 @@ button {
   }
 }
 
+/* Skeleton handoff: the splash fades out over the content that just
+   finished loading. Opacity only (fixed overlay -> no layout shift) and
+   pointer-events drops immediately so the content underneath is fully
+   interactive from the first frame of the fade. */
+.splash.is-leaving {
+  animation: splash-out var(--dur-base) var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes splash-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .splash-mark,
   .splash-bar-fill {
@@ -389,6 +407,13 @@ button {
 
   .splash-bar-fill {
     width: 100%;
+  }
+
+  /* No crossfade when motion is reduced - hide the leaving splash at once.
+     Must come after the general rule to win the cascade. */
+  .splash.is-leaving {
+    animation: none;
+    opacity: 0;
   }
 }
 

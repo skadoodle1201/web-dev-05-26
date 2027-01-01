@@ -6,9 +6,16 @@ const TIPS = [
 
 // Fullscreen boot screen: the loader owns the whole window instead of
 // leaving a bare line of text floating on an empty page.
-export default function Splash({ error, onDismissError }) {
+//
+// `leaving` is set while the app content underneath is already mounted:
+// the splash crossfades out (opacity only - it is a fixed overlay, so
+// there is zero layout shift) instead of vanishing in a single frame.
+export default function Splash({ error, onDismissError, leaving = false }) {
   return (
-    <div className="splash">
+    <div
+      className={leaving ? "splash is-leaving" : "splash"}
+      aria-hidden={leaving || undefined}
+    >
       <div className="splash-core">
         <span className="splash-mark">P</span>
         <p className="step-label">Round One</p>
